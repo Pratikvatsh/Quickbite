@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true, minlength: 6 },
   role: { type: String, enum: ['customer', 'owner'], default: 'customer' },
   phone: { type: String, default: '' },
+  collegeId: { type: String, default: '' },
   avatar: { type: String, default: '' },
   notifications: [{ 
     message: String, 

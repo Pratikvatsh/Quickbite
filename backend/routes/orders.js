@@ -83,7 +83,7 @@ router.get('/stats/dashboard', protect, ownerOnly, async (req, res) => {
 // Get single order
 router.get('/:id', protect, async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id).populate('customer', 'name email phone');
+    const order = await Order.findById(req.params.id).populate('customer', 'name email phone collegeId');
     if (!order) return res.status(404).json({ message: 'Order not found' });
     if (req.user.role === 'customer' && order.customer._id.toString() !== req.user._id.toString()) {
       return res.status(403).json({ message: 'Not authorized' });
@@ -98,7 +98,7 @@ router.get('/', protect, ownerOnly, async (req, res) => {
     const { status } = req.query;
     let filter = {};
     if (status && status !== 'all') filter.status = status;
-    const orders = await Order.find(filter).sort({ createdAt: -1 }).populate('customer', 'name email phone');
+    const orders = await Order.find(filter).sort({ createdAt: -1 }).populate('customer', 'name email phone collegeId');
     res.json({ orders });
   } catch (error) { res.status(500).json({ message: error.message }); }
 });
