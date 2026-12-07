@@ -5,7 +5,7 @@ const { protect, ownerOnly } = require('../middleware/auth');
 
 router.get('/', async (req, res) => {
   try {
-    const categories = await Category.find({ isActive: true });
+    const categories = await Category.find({ active: true });
     res.json({ success: true, categories });
   } catch (e) { res.status(500).json({ message: e.message }); }
 });
