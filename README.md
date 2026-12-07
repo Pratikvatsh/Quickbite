@@ -49,12 +49,12 @@ No CSS framework is used on the frontend — the dark, glassy look (backdrop blu
 - Dashboard with today's order count, active orders, and revenue
 - Order queue with status filters and one-tap status transitions (placed → preparing → ready → completed), plus cancellation
 - Menu management: add/edit items, toggle availability on or off, delete
-- A push-style notification lands in the student's bell the moment their order is marked ready
+- Students can view ready-order notifications through the app's polling-based interface
 
 ## Project structure
 
 ```
-SEPM/
+Quickbite/
 ├── backend/
 │   ├── middleware/
 │   │   └── auth.js            # JWT verification + owner-only guard
@@ -94,17 +94,26 @@ SEPM/
 
 ## Running it locally
 
-You'll need Node 18+. MongoDB is optional — if `MONGO_URI` points at `localhost` (the default), the server spins up an in-memory MongoDB instance and seeds it automatically on boot, so you can clone and run without installing Mongo at all. Point `MONGO_URI` at a real instance (local or Atlas) if you want data to persist across restarts.
+You'll need Node.js 20.19 or later (required by the included `mongodb-memory-server` dependency). MongoDB is optional — if `MONGO_URI` points at `localhost` (the default), the server spins up an in-memory MongoDB instance and seeds it automatically on boot, so you can clone and run without installing Mongo at all. For a persistent database, set `MONGO_URI` to a dedicated connection string. The current server also selects the temporary demo database whenever that string contains `cluster0`; check `backend/server.js` before configuring Atlas.
+
+Clone the project first:
 
 ```bash
-# backend
+git clone https://github.com/Pratikvatsh/Quickbite.git
+cd Quickbite
+```
+
+Copy `backend/.env.example` to `backend/.env` and replace `JWT_SECRET` with a randomly generated value. For example, `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` generates one locally.
+
+```bash
+# backend, from the repository root
 cd backend
-npm install
+npm ci
 npm run dev          # nodemon, http://localhost:5000
 
-# frontend, in a second terminal
+# frontend, in a second terminal from the repository root
 cd frontend
-npm install
+npm ci
 npm start             # http://localhost:3000
 ```
 
@@ -173,5 +182,7 @@ This is a working demo, not a production deployment — a few things are intenti
 
 - No real payment gateway. The UPI/card/wallet screens are a believable simulation, not a Razorpay/Stripe integration.
 - No websockets. Order tracking and the owner dashboard update by polling (every 10–15s), not push.
-- JWT lives in `localStorage`, which is fine for a project like this but isn't what you'd want against XSS in a real production app.
-- Menu images are plain URLs (mostly Unsplash) rather than uploaded/stored assets, so the app needs internet access to render them.
+- JWTs are stored in `localStorage`; production use needs a reviewed session strategy and XSS protections.
+- Seeded menu images are included under `frontend/public/images/`. Owner-provided image URLs can depend on external hosts.
+- The public demo has seeded credentials and registration accepts a role field. Restrict privileged account creation and review authorization before any production deployment.
+- Running `npm run seed` clears users, categories, and food items before inserting demo data. Use a disposable development database.

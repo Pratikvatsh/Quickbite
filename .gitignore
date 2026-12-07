@@ -1,8 +1,11 @@
 node_modules/
 .env
-
-frontend/node_modules/
-backend/node_modules/
-
+.env.*
+!.env.example
 build/
 dist/
+coverage/
+*.log
+*_log.txt
+.DS_Store
+Thumbs.db
