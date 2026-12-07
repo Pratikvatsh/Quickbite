@@ -9,7 +9,7 @@ const app = express();
 
 // Middleware
 app.use(cors({
-  origin: 'http://localhost:3000',
+  origin: process.env.CLIENT_URL || 'http://localhost:3000',
   credentials: true
 }));
 app.use(express.json());
@@ -26,40 +26,40 @@ app.use('/api/users', require('./routes/users'));
 // Health check
 app.get('/api/health', (req, res) => res.json({ status: 'QuickBite API running 🍔' }));
 
-// Connect to MongoDB
 const PORT = process.env.PORT || 5000;
-let MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/quickbite';
+let memoryServer = null;
 
+// USE_MEMORY_DB=true (or no MONGO_URI at all) starts a throwaway in-memory MongoDB
+// and fills it with demo data, so the app runs without installing a database.
 const connectDB = async () => {
-  try {
-    if (MONGO_URI.includes('localhost') || MONGO_URI.includes('cluster0')) {
-      console.log('Using MongoDB Memory Server for local demo...');
-      const { MongoMemoryServer } = require('mongodb-memory-server');
-      const mongoServer = await MongoMemoryServer.create();
-      MONGO_URI = mongoServer.getUri();
-      
-      // Auto-run seed if it's a fresh memory server
-      if (process.env.NODE_ENV !== 'seed') {
-          console.log('Running auto-seed for memory server...');
-          process.env.MONGO_URI = MONGO_URI; // So seed.js uses the memory server
-          const seedFn = require('./seed');
-          await seedFn();
-      }
-    }
-    
-    if (mongoose.connection.readyState === 0) {
-        await mongoose.connect(MONGO_URI);
-    }
-    console.log('✅ MongoDB connected');
-    
-    // We only listen if we are not just importing server.js
-    if (process.env.NODE_ENV !== 'seed') {
-        app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
-    }
-  } catch (err) {
-    console.error('MongoDB connection error:', err);
-    process.exit(1);
+  const useMemoryDb = process.env.USE_MEMORY_DB === 'true' || !process.env.MONGO_URI;
+
+  if (useMemoryDb) {
+    console.log('Using an in-memory MongoDB with demo data...');
+    const { MongoMemoryServer } = require('mongodb-memory-server');
+    memoryServer = await MongoMemoryServer.create();
+    await mongoose.connect(memoryServer.getUri());
+    await require('./seed')();
+  } else {
+    await mongoose.connect(process.env.MONGO_URI);
   }
+  console.log('✅ MongoDB connected');
 };
 
-connectDB();
+const disconnectDB = async () => {
+  await mongoose.disconnect();
+  if (memoryServer) await memoryServer.stop();
+};
+
+// Start the server only when run directly, so tests can import the app.
+if (require.main === module) {
+  connectDB()
+    .then(() => app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`)))
+    .catch((err) => {
+      console.error('MongoDB connection error:', err.message);
+      console.error('Tip: set USE_MEMORY_DB=true in backend/.env to run with the built-in demo database.');
+      process.exit(1);
+    });
+}
+
+module.exports = { app, connectDB, disconnectDB };

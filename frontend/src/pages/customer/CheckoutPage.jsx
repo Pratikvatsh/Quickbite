@@ -297,7 +297,7 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="page page-with-nav container" style={{ padding: '16px 16px 100px' }}>
+    <div className="page page-with-nav container" style={{ padding: '80px 16px 100px' }}>
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
         @keyframes progress { from { width: 0% } to { width: 100% } }

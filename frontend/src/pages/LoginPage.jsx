@@ -3,6 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 
+// Demo accounts created by backend/seed.js. Picking a role on the sign-in tab fills one in.
+const DEMO_EMAILS = { customer: 'student@quickbite.com', owner: 'owner@quickbite.com' };
+const DEMO_PASSWORD = 'password123';
+
 export default function LoginPage() {
   const [mode, setMode] = useState('login'); // login | signup
   const [role, setRole] = useState('customer');
@@ -13,18 +17,33 @@ export default function LoginPage() {
 
   const handle = (e) => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
 
+  const pickRole = (value) => {
+    setRole(value);
+    setForm(f => ({ ...f, email: DEMO_EMAILS[value], password: DEMO_PASSWORD }));
+  };
+
+  const switchMode = (next) => {
+    setMode(next);
+    // Don't carry a filled-in demo login over to the sign-up form.
+    if (next === 'signup' && Object.values(DEMO_EMAILS).includes(form.email)) {
+      setForm(f => ({ ...f, email: '', password: '' }));
+    }
+  };
+
   const submit = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
       if (mode === 'login') {
-        await login(form.email, form.password, role);
+        // Route by the role stored on the account, not by the button that was picked.
+        const user = await login(form.email, form.password);
         toast.success(`Welcome back! 👋`);
-        navigate(role === 'owner' ? '/owner/dashboard' : '/home');
+        navigate(user.role === 'owner' ? '/owner/dashboard' : '/home');
       } else {
-        await register({ ...form, role });
+        // Sign-up always creates a student account; the owner account is seeded.
+        await register(form);
         toast.success('Account created! Welcome to QuickBite 🎉');
-        navigate(role === 'owner' ? '/owner/dashboard' : '/home');
+        navigate('/home');
       }
     } catch (err) {
       toast.error(err.response?.data?.message || 'Something went wrong');
@@ -60,7 +79,8 @@ export default function LoginPage() {
 
         {/* Card */}
         <div className="glass-panel animate-scale" style={{ padding: 28, boxShadow: 'var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.06)' }}>
-          {/* Role selector */}
+          {/* Role selector: on the sign-in tab it fills in the matching demo account */}
+          {mode === 'login' && (
           <div style={{ marginBottom: 24 }}>
             <p style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10 }}>I am a</p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -68,7 +88,7 @@ export default function LoginPage() {
                 { value: 'customer', label: 'Student', icon: '🎓', desc: 'Order food' },
                 { value: 'owner', label: 'Shop Owner', icon: '👨‍🍳', desc: 'Manage orders' }
               ].map(r => (
-                <button key={r.value} onClick={() => setRole(r.value)} style={{
+                <button key={r.value} type="button" onClick={() => pickRole(r.value)} style={{
                   padding: '14px 12px', borderRadius: 12, border: '2px solid',
                   borderColor: role === r.value ? 'var(--accent)' : 'var(--border)',
                   background: role === r.value ? 'var(--accent-dim)' : 'var(--bg-elevated)',
@@ -82,11 +102,12 @@ export default function LoginPage() {
               ))}
             </div>
           </div>
+          )}
 
           {/* Mode tabs */}
           <div style={{ display: 'flex', background: 'var(--bg-elevated)', borderRadius: 10, padding: 4, marginBottom: 22 }}>
             {['login', 'signup'].map(m => (
-              <button key={m} onClick={() => setMode(m)} style={{
+              <button key={m} type="button" onClick={() => switchMode(m)} style={{
                 flex: 1, padding: '9px', borderRadius: 8, fontWeight: 600, fontSize: 14,
                 background: mode === m ? 'var(--bg-card)' : 'transparent',
                 color: mode === m ? 'var(--text-primary)' : 'var(--text-muted)',
@@ -117,7 +138,7 @@ export default function LoginPage() {
               <input type="password" name="password" placeholder="••••••••" value={form.password} onChange={handle} required minLength={6} />
             </div>
 
-            {mode === 'signup' && role === 'customer' && (
+            {mode === 'signup' && (
               <>
                 <div>
                   <label style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500, display: 'block', marginBottom: 6 }}>Phone (optional)</label>
@@ -137,7 +158,7 @@ export default function LoginPage() {
 
           {mode === 'login' && (
             <div style={{ marginTop: 20, padding: 14, background: 'var(--bg-elevated)', borderRadius: 10 }}>
-              <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6, fontWeight: 600 }}>Demo credentials:</p>
+              <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6, fontWeight: 600 }}>Demo credentials (tap a role above to fill them in):</p>
               <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>🎓 Student: student@quickbite.com</p>
               <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>👨‍🍳 Owner: owner@quickbite.com</p>
               <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Password: password123</p>

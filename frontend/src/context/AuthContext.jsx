@@ -16,8 +16,8 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
-  const login = async (email, password, role) => {
-    const { data } = await API.post('/auth/login', { email, password, role });
+  const login = async (email, password) => {
+    const { data } = await API.post('/auth/login', { email, password });
     const { token, ...userData } = data;
     localStorage.setItem('qb_token', token);
     localStorage.setItem('qb_user', JSON.stringify(userData));
