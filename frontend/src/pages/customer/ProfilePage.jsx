@@ -47,7 +47,7 @@ export default function ProfilePage() {
   const avatarLetter = user?.name?.charAt(0).toUpperCase();
 
   return (
-    <div className="page page-with-nav container" style={{ padding: '20px 16px 100px', maxWidth: 640 }}>
+    <div className="page page-with-nav container" style={{ padding: '84px 16px 100px', maxWidth: 640 }}>
 
       {/* Avatar header */}
       <div style={{ textAlign: 'center', marginBottom: 28 }}>
