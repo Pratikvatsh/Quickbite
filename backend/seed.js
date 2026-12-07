@@ -8,7 +8,10 @@ const Category = require('./models/Category');
 const FoodItem = require('./models/FoodItem');
 
 const seed = async () => {
-  await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/quickbite');
+  // When server.js calls seed() it is already connected to the in-memory database.
+  if (mongoose.connection.readyState === 0) {
+    await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/quickbite');
+  }
   console.log('✅ Connected to MongoDB');
 
   await User.deleteMany({});
