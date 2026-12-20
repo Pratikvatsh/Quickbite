@@ -8,6 +8,8 @@ QuickBite is a food ordering app for college canteens. Students order from their
   <img src="screenshots/home.png" width="860" alt="Student home screen with a search bar, eight food categories and the most ordered dishes" />
 </p>
 
+[Run locally](#run-it-locally) · [Try both roles](#try-both-roles) · [Order and access control tests](backend/tests/api.test.js#L81)
+
 ## Screenshots
 
 <table>
@@ -32,7 +34,7 @@ QuickBite is a food ordering app for college canteens. Students order from their
 - Browse the menu by category, search by name, or show only vegetarian dishes.
 - Open a dish to see its rating, prep time, calories and similar items.
 - Change quantities in the cart and watch the bill update.
-- Check out with special instructions. Paying at the counter is the default.
+- Check out with special instructions. Choose **Cash on Pickup** to pay at the counter.
 - Follow the order on a tracking page that checks for updates every 10 seconds, and get a notification when it's ready.
 - Look back at past orders and edit your profile.
 
@@ -46,7 +48,7 @@ QuickBite is a food ordering app for college canteens. Students order from their
 
 Every account has one of two roles, `customer` or `owner`. Each role gets its own pages and navigation, and the API enforces the split: owner routes load the user from the database and check the role on every request, so a student who guesses an owner URL gets a 403. Sign-up always creates a customer account, whatever the request body says. The only owner account comes from the seed data.
 
-Checkout defaults to paying at the counter, since that's how most campus canteens in India take payment. The UPI, card and wallet options simulate the payment flow in the browser, with a QR code, card number formatting and a processing screen. No payment gateway is connected, and there are no payment keys in the repository.
+Checkout opens with **UPI / QR Code** selected. The UPI, card and wallet options simulate the payment flow in the browser, with a QR code, card number formatting and a processing screen. No payment gateway is connected, and there are no payment keys in the repository.
 
 The interface is hand-written CSS. `index.css` defines the colours, spacing and shared classes such as `.glass-panel`, `.card` and `.btn` once, and every page reuses them. Phones get a five-tab bottom bar, and wider screens get a top navigation bar.
 
@@ -88,7 +90,15 @@ The React dev server forwards `/api` calls to port 5000. The first backend insta
 | Student | `student@quickbite.com` | `password123` |
 | Canteen owner | `owner@quickbite.com` | `password123` |
 
-On the login screen, tap **Student** or **Shop Owner** and that account's login fills in.
+On the login screen, tap **Student** or **Shop Owner** to fill in the demo credentials.
+
+### Try both roles
+
+1. Sign in as **Student**, add a dish to the cart and choose **Cash on Pickup**. Place the order and open its tracking page.
+2. Open the app in a private window so the two sessions stay separate. Sign in as **Shop Owner**, find the order and move it through **Preparing** to **Ready**.
+3. Return to the student window. The tracking page checks for updates every 10 seconds.
+
+The [API tests](backend/tests/api.test.js#L81) follow an order through both accounts and check that a student cannot change its status.
 
 <p align="center">
   <img src="screenshots/login.png" width="640" alt="Login screen with Student and Shop Owner cards and the demo credentials" />
