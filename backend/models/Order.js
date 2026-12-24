@@ -28,12 +28,11 @@ const orderSchema = new mongoose.Schema({
   }]
 }, { timestamps: true });
 
-orderSchema.pre('save', async function(next) {
+orderSchema.pre('save', async function() {
   if (!this.orderNumber) {
     const count = await mongoose.model('Order').countDocuments();
     this.orderNumber = `QB${String(count + 1).padStart(4, '0')}`;
   }
-  next();
 });
 
 module.exports = mongoose.model('Order', orderSchema);

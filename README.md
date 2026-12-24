@@ -60,7 +60,7 @@ The interface is hand-written CSS. `index.css` defines the colours, spacing and 
 | --- | --- |
 | Frontend | React 18, React Router 6, Axios, react-hot-toast, plain CSS |
 | Backend | Node.js, Express 4 |
-| Database | MongoDB with Mongoose 8 |
+| Database | MongoDB with Mongoose 9 |
 | Auth | JWT (7-day expiry), passwords hashed with bcryptjs |
 | Tests and CI | Node's built-in test runner, mongodb-memory-server, GitHub Actions |
 
@@ -227,4 +227,5 @@ Routes marked *auth* need a logged-in user. Routes marked *owner* need the owner
 - There's no payment gateway. Paying at the counter is the working option, and digital orders demonstrate the checkout flow.
 - Order tracking and the owner pages refresh by polling every 10 to 15 seconds. There are no websockets.
 - The JWT is kept in `localStorage`. A production deployment would need a reviewed session strategy and XSS protection.
+- The frontend still uses Create React App, which brings in dependencies with open npm advisories. Use the development server on localhost for the demo. Review or replace the affected tooling before hosting it.
 - Photos for the seeded dishes ship in `frontend/public/images/`. A photo the owner adds by URL loads from wherever that URL points.
