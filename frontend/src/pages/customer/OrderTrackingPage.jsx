@@ -121,7 +121,7 @@ export default function OrderTrackingPage() {
         }}>
           <div style={{ fontSize: 48, marginBottom: 8 }}>🎉</div>
           <h2 style={{ color: 'var(--green)', marginBottom: 6 }}>Your order is ready!</h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>Please head to the canteen counter and pay ₹{order.totalAmount} in cash.</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{order.paymentMethod === 'cash' ? `Pay ₹${order.totalAmount} at pickup.` : 'Demo order. No payment was processed.'}</p>
         </div>
       )}
 
@@ -155,7 +155,7 @@ export default function OrderTrackingPage() {
         ))}
         <div className="divider" />
         <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: 17 }}>
-          <span>Total to pay</span>
+          <span>Order total</span>
           <span style={{ color: 'var(--accent)' }}>₹{order.totalAmount}</span>
         </div>
       </div>
@@ -163,7 +163,7 @@ export default function OrderTrackingPage() {
       {/* Payment pill */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: 'rgba(255,107,53,0.1)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', borderRadius: 12, marginBottom: 24, border: '1px solid rgba(255,107,53,0.2)' }}>
         <span style={{ fontSize: 22 }}>💵</span>
-        <span style={{ fontSize: 14, color: 'var(--accent)', fontWeight: 600 }}>Cash on Pickup — Pay at counter</span>
+        <span style={{ fontSize: 14, color: 'var(--accent)', fontWeight: 600 }}>{order.paymentMethod === 'cash' ? 'Cash on Pickup' : 'Simulated payment · No charge'}</span>
       </div>
 
       {/* Polling indicator */}

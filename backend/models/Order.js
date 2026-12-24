@@ -18,6 +18,7 @@ const orderSchema = new mongoose.Schema({
     default: 'placed' 
   },
   paymentMethod: { type: String, default: 'cash' },
+  paymentStatus: { type: String, enum: ['cash_due', 'simulated'] },
   estimatedTime: { type: Number, default: 15 },
   specialInstructions: { type: String, default: '' },
   orderNumber: { type: String, unique: true },

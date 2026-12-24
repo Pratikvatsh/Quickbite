@@ -97,6 +97,7 @@ test('an order goes from student cart to the owner queue, priced on the server',
   const order = placed.data.order;
   assert.equal(order.totalAmount, item.price * 2);
   assert.equal(order.status, 'placed');
+  assert.equal(order.paymentStatus, 'cash_due');
 
   const queue = await api('GET', '/orders?status=placed', { token: owner.token });
   assert.ok(queue.data.orders.some((o) => o._id === order._id), 'owner sees the new order');
@@ -124,4 +125,26 @@ test('categories list returns the seeded categories', async () => {
   const { status, data } = await api('GET', '/categories');
   assert.equal(status, 200);
   assert.equal(data.categories.length, 8);
+});
+
+test('digital orders are simulations even when the client claims payment', async () => {
+  const { token } = await login('student@quickbite.com');
+  const menu = await api('GET', '/menu');
+  const item = menu.data.items.find(i => i.isAvailable !== false);
+  for (const paymentMethod of ['upi', 'card', 'wallet']) {
+    const added = await api('POST', '/cart/add', { token, body: { foodItemId: item._id, quantity: 1 } });
+    assert.equal(added.status, 200);
+    const invalid = await api('POST', '/orders', { token, body: { paymentMethod: 'paid' } });
+    assert.equal(invalid.status, 400);
+    const placed = await api('POST', '/orders', {
+      token, body: { paymentMethod, paymentStatus: 'paid', paid: true }
+    });
+    assert.equal(placed.status, 201);
+    const { order } = placed.data;
+    assert.equal(order.paymentMethod, paymentMethod);
+    assert.equal(order.paymentStatus, 'simulated');
+    assert.equal(order.paid, undefined);
+    const tracked = await api('GET', '/orders/' + order._id, { token });
+    assert.equal(tracked.data.order.paymentStatus, 'simulated');
+  }
 });

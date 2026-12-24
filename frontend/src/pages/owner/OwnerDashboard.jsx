@@ -61,7 +61,7 @@ export default function OwnerDashboard() {
             <StatCard icon="📋" label="Total Orders" value={stats.totalOrders} color="var(--blue)" />
             <StatCard icon="🌅" label="Today's Orders" value={stats.todayOrders} color="var(--yellow)" />
             <StatCard icon="🔥" label="Active Orders" value={stats.activeOrders} color="var(--accent)" sub={stats.activeOrders > 0 ? 'Need attention!' : 'All clear ✓'} />
-            <StatCard icon="💰" label="Revenue" value={`₹${stats.revenue}`} color="var(--green)" />
+            <StatCard icon="💰" label="Order value" sub="Ready and completed, including demos" value={`₹${stats.revenue}`} color="var(--green)" />
           </div>
         )}
 

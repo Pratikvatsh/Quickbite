@@ -93,7 +93,7 @@ export default function CartPage() {
         </div>
         <div style={{ marginTop: 10, padding: '8px 12px', background: 'var(--accent-dim)', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 16 }}>💵</span>
-          <span style={{ fontSize: 13, color: 'var(--accent)', fontWeight: 600 }}>Pay ₹{cart.totalAmount} in cash at counter</span>
+          <span style={{ fontSize: 13, color: 'var(--accent)', fontWeight: 600 }}>Choose cash on pickup or simulate a digital payment at checkout</span>
         </div>
       </div>
 

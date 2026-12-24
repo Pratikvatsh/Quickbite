@@ -8,6 +8,8 @@ QuickBite is a food ordering app for college canteens. Students order from their
   <img src="screenshots/home.png" width="860" alt="Student home screen with a search bar, eight food categories and the most ordered dishes" />
 </p>
 
+**Checkout demo** · UPI, card and wallet orders are simulations. No money moves and no payment details are needed. Cash on pickup is handled by the canteen.
+
 [Run locally](#run-it-locally) · [Try both roles](#try-both-roles) · [Order and access control tests](backend/tests/api.test.js#L81)
 
 ## Screenshots
@@ -40,7 +42,7 @@ QuickBite is a food ordering app for college canteens. Students order from their
 
 ### Canteen owner
 
-- See today's order count, active orders and revenue on the dashboard.
+- See today's order count, active orders and order value on the dashboard.
 - Work through the order queue with status filters. One tap moves an order along: placed → preparing → ready → completed. Orders can also be cancelled.
 - Add, edit and delete dishes, and mark a dish unavailable when it runs out.
 
@@ -48,7 +50,7 @@ QuickBite is a food ordering app for college canteens. Students order from their
 
 Every account has one of two roles, `customer` or `owner`. Each role gets its own pages and navigation, and the API enforces the split: owner routes load the user from the database and check the role on every request, so a student who guesses an owner URL gets a 403. Sign-up always creates a customer account, whatever the request body says. The only owner account comes from the seed data.
 
-Checkout opens with **UPI / QR Code** selected. The UPI, card and wallet options simulate the payment flow in the browser, with a QR code, card number formatting and a processing screen. No payment gateway is connected, and there are no payment keys in the repository.
+Checkout opens with **UPI demo** selected. The server records `simulated` for UPI, card and wallet orders, and `cash_due` for cash on pickup. Only the method is submitted alongside order instructions. The dashboard adds up the face value of ready and completed orders, including demos.
 
 The interface is hand-written CSS. `index.css` defines the colours, spacing and shared classes such as `.glass-panel`, `.card` and `.btn` once, and every page reuses them. Phones get a five-tab bottom bar, and wider screens get a top navigation bar.
 
@@ -125,7 +127,7 @@ cd backend
 npm test
 ```
 
-The seven API tests run against an in-memory MongoDB. They check that sign-up ignores a `role` field and lowercases emails, that a wrong password and a `{ "$gt": "" }` injection attempt both get a 401, and that a student can't change an order's status. One test runs a whole order: add to cart, place the order, mark it ready as the owner, then see the new status as the student.
+The eight API tests run against an in-memory MongoDB. They check that sign-up ignores a `role` field and lowercases emails, that a wrong password and a `{ "$gt": "" }` injection attempt both get a 401, and that a student can't change an order's status. The payment test checks that a client cannot turn a simulated order into a paid one. Another test follows a whole order from start to finish — add to cart, place the order, mark it ready as the owner, then see the new status as the student.
 
 GitHub Actions runs these tests and a production build of the frontend on every pull request and every push to `main`.
 
@@ -222,7 +224,7 @@ Routes marked *auth* need a logged-in user. Routes marked *owner* need the owner
 
 ## Known limits
 
-- There's no payment gateway. Paying at the counter is the working option, and the other payment screens only simulate a payment.
+- There's no payment gateway. Paying at the counter is the working option, and digital orders demonstrate the checkout flow.
 - Order tracking and the owner pages refresh by polling every 10 to 15 seconds. There are no websockets.
 - The JWT is kept in `localStorage`. A production deployment would need a reviewed session strategy and XSS protection.
 - Photos for the seeded dishes ship in `frontend/public/images/`. A photo the owner adds by URL loads from wherever that URL points.

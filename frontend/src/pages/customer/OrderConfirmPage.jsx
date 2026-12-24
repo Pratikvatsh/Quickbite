@@ -31,7 +31,7 @@ export default function OrderConfirmPage() {
   const payWithCard = order.paymentMethod === 'card';
   const payWithUPI = order.paymentMethod === 'upi';
   const payWithWallet = order.paymentMethod === 'wallet';
-  const isPaid = payWithCard || payWithUPI || payWithWallet;
+  const isSimulated = payWithCard || payWithUPI || payWithWallet;
 
   return (
     <div className="page-with-nav" style={{ minHeight: '100vh', background: 'var(--bg-primary)', paddingBottom: 40, position: 'relative', overflow: 'hidden' }}>
@@ -83,7 +83,7 @@ export default function OrderConfirmPage() {
             Order Confirmed! 🎉
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: 15, animation: 'slideUp 0.5s 0.4s both' }}>
-            {isPaid ? 'Paid & confirmed! Your food is being prepared.' : 'Your order has been sent to the canteen.'}
+            {isSimulated ? 'Demo order confirmed. No money was transferred.' : 'Your order has been sent to the canteen.'}
           </p>
         </div>
       </div>
@@ -112,28 +112,28 @@ export default function OrderConfirmPage() {
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>MINUTES EST.</div>
           </div>
           <div className="glass-panel" style={{ padding: '14px 12px', textAlign: 'center' }}>
-            <div style={{ fontSize: 26, marginBottom: 4 }}>{isPaid ? '💳' : '💵'}</div>
-            <div style={{ fontSize: 14, fontWeight: 800, color: isPaid ? 'var(--green)' : 'var(--accent)' }}>{isPaid ? 'PAID' : 'PAY AT COUNTER'}</div>
+            <div style={{ fontSize: 26, marginBottom: 4 }}>{isSimulated ? '💳' : '💵'}</div>
+            <div style={{ fontSize: 14, fontWeight: 800, color: isSimulated ? 'var(--green)' : 'var(--accent)' }}>{isSimulated ? 'SIMULATED' : 'PAY AT COUNTER'}</div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>₹{order.totalAmount}</div>
           </div>
         </div>
 
         {/* Payment Status Banner */}
         <div style={{
-          background: isPaid ? 'rgba(34,197,94,0.1)' : 'var(--accent-dim)',
-          border: `1px solid ${isPaid ? 'rgba(34,197,94,0.25)' : 'var(--border-accent)'}`,
+          background: isSimulated ? 'rgba(34,197,94,0.1)' : 'var(--accent-dim)',
+          border: `1px solid ${isSimulated ? 'rgba(34,197,94,0.25)' : 'var(--border-accent)'}`,
           borderRadius: 14, padding: '14px 16px', marginBottom: 16,
           display: 'flex', gap: 12, alignItems: 'center',
           animation: 'slideUp 0.5s 0.7s both'
         }}>
-          <span style={{ fontSize: 30 }}>{isPaid ? '🎊' : '💵'}</span>
+          <span style={{ fontSize: 30 }}>{isSimulated ? '🎊' : '💵'}</span>
           <div>
-            <p style={{ fontWeight: 700, fontSize: 14, color: isPaid ? 'var(--green)' : 'var(--accent)' }}>
-              {isPaid ? 'Payment Received' : 'Pay at Counter'}
+            <p style={{ fontWeight: 700, fontSize: 14, color: isSimulated ? 'var(--green)' : 'var(--accent)' }}>
+              {isSimulated ? 'Simulated payment' : 'Pay at Counter'}
             </p>
             <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-              {isPaid
-                ? `₹${order.totalAmount} paid via ${order.paymentMethod?.toUpperCase() || 'online'}`
+              {isSimulated
+                ? `${order.paymentMethod.toUpperCase()} demo · ₹${order.totalAmount} · No charge`
                 : `Please pay ₹${order.totalAmount} in cash when collecting your food`}
             </p>
           </div>

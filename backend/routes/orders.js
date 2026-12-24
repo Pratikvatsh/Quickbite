@@ -8,7 +8,10 @@ const { protect, ownerOnly } = require('../middleware/auth');
 // Place an order from cart (customer)
 router.post('/', protect, async (req, res) => {
   try {
-    const { specialInstructions, paymentMethod } = req.body;
+    const { specialInstructions, paymentMethod = 'cash' } = req.body;
+    if (!['cash', 'upi', 'card', 'wallet'].includes(paymentMethod)) {
+      return res.status(400).json({ message: 'Unknown payment method' });
+    }
 
     // Load cart
     const cart = await Cart.findOne({ user: req.user._id }).populate('items.foodItem');
@@ -35,7 +38,8 @@ router.post('/', protect, async (req, res) => {
       items,
       totalAmount,
       estimatedTime,
-      paymentMethod: paymentMethod || 'cash',
+      paymentMethod,
+      paymentStatus: paymentMethod === 'cash' ? 'cash_due' : 'simulated',
       specialInstructions: specialInstructions || '',
       statusHistory: [{ status: 'placed', timestamp: new Date() }],
     });

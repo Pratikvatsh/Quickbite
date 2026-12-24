@@ -153,7 +153,7 @@ export default function OwnerOrders() {
               <div style={{ padding: '8px 16px', borderBottom: meta.next ? '1px solid var(--border)' : 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span style={{ fontSize: 14 }}>{order.paymentMethod === 'cash' ? '💵' : order.paymentMethod === 'upi' ? '📱' : order.paymentMethod === 'card' ? '💳' : '👛'}</span>
                 <span style={{ fontSize: 13, color: order.paymentMethod !== 'cash' ? 'var(--green)' : 'var(--text-muted)' }}>
-                  {order.paymentMethod === 'cash' ? 'Cash on Pickup' : `Paid via ${order.paymentMethod?.toUpperCase()}`} — ₹{order.totalAmount}
+                  {order.paymentMethod === 'cash' ? 'Cash on Pickup' : `Simulated ${order.paymentMethod?.toUpperCase()}`} — ₹{order.totalAmount}
                 </span>
               </div>
 
